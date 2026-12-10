@@ -1,669 +1,470 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Job Order Hub // Delivery Dispatch Command Center</title>
-  <!-- Inter Font -->
+  <title>Job Order Hub // Delivery Dispatch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
           },
           colors: {
-            obsidian: '#070b14',
-            slatecmd: '#0d1424',
-            panel: '#111a2e',
-            panelalt: '#16213a',
-            amber电: '#f59e0b',
-            cyan电: '#06b6d4',
-          },
-          boxShadow: {
-            glowAmber: '0 0 0 1px rgba(245, 158, 11, 0.25), 0 10px 25px -5px rgba(245, 158, 11, 0.12)',
-            glowCyan: '0 0 0 1px rgba(6, 182, 212, 0.25), 0 10px 25px -5px rgba(6, 182, 212, 0.12)',
+            alabaster: '#F7F7F5',
+            surface: '#FFFFFF',
+            subtle: '#F1F1EE',
+            hairline: '#E5E5E0',
+            hairlineStrong: '#D4D4CE',
+            ink: '#18181B',
+            inkMuted: '#52525B',
+            inkFaint: '#71717A',
+            accent: '#18181B',
+            okBg: '#ECFDF3',
+            okText: '#166534',
+            okBorder: '#BBF7D0',
+            warnBg: '#FFFBEB',
+            warnText: '#92400E',
+            warnBorder: '#FDE68A',
+            badBg: '#FEF2F2',
+            badText: '#991B1B',
+            badBorder: '#FECACA',
+            infoBg: '#F4F4F5',
+            infoText: '#27272A',
+            infoBorder: '#E4E4E7'
           }
         }
       }
     };
   </script>
   <style>
-    /* Crisp tabular numerals for dispatch counters, KPIs, and timestamps */
-    .tabular {
+    body {
+      background-color: #F7F7F5;
+      color: #18181B;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-
-    /* Subtle dark tactical scrollbars */
     ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #090e1a;
+      background: #F7F7F5;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1e293b;
+      background: #D4D4CE;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
-    }
-
-    /* Smooth modal & drawer transitions */
-    .fade-in {
-      animation: fadeIn 0.18s ease-out forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      background: #A1A1AA;
     }
   </style>
 </head>
-<body class="bg-obsidian text-slate-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
-  <!-- Ambient Command Grid Backdrop -->
-  <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.08),transparent_42%),radial-gradient(circle_at_top_left,rgba(245,158,11,0.08),transparent_45%)]"></div>
-
-  <!-- Top Dispatch Command Bar -->
-  <header class="sticky top-0 z-30 bg-slatecmd/95 backdrop-blur-md border-b border-slate-800/90">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-7 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Left: Mobile Drawer Trigger + Brand Identity -->
-      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-        <button
-          id="openNavDrawerBtn"
-          type="button"
-          aria-label="Open dispatch navigation"
-          class="lg:hidden p-2.5 rounded-xl bg-panel border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 hover:text-cyan-300 active:scale-95 transition cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h11" />
-          </svg>
-        </button>
-
+<body class="min-h-screen bg-alabaster text-ink antialiased selection:bg-ink selection:text-white">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-hairline">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="relative h-10 w-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-extrabold text-sm tracking-tight shadow-glowAmber shrink-0">
+          <div class="h-8 w-8 rounded-md bg-ink text-white flex items-center justify-center font-mono text-xs font-semibold tracking-tight shrink-0">
             JO
-            <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-cyan-400 ring-2 ring-slatecmd"></span>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
-                Job Order Hub
-              </h1>
-              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-                <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                DISPATCH OPS
+              <h1 class="text-sm font-semibold tracking-tight text-ink truncate">Job Order Hub</h1>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-okBg text-okText border border-okBorder">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                DB Connected
               </span>
             </div>
-            <p class="text-[11px] text-slate-400 truncate">
-              Grocery &amp; Rider Job Order Command • Manila Shift
+            <p id="sessionLabel" class="text-[11px] text-inkFaint truncate hidden sm:block">
+              Dispatch Operations • Main &amp; Backup Rider Ledger
             </p>
           </div>
         </div>
-      </div>
 
-      <!-- Center: Live Shift Clock & Quick View Switcher (Desktop/Tablet) -->
-      <div class="hidden md:flex items-center gap-3">
-        <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-panel border border-slate-800 text-xs tabular">
-          <span class="h-2 w-2 rounded-full bg-amber-400"></span>
-          <span class="text-slate-400 font-medium">SHIFT CLOCK</span>
-          <span id="liveShiftClock" class="font-bold text-amber-300 tracking-wide">--:--:--</span>
-          <span id="liveShiftDate" class="text-slate-500 hidden xl:inline">• ---</span>
-        </div>
-
-        <div class="inline-flex rounded-xl bg-panel p-1 border border-slate-800 text-xs font-semibold" role="group" aria-label="View mode">
-          <button
-            type="button"
-            data-view-mode="command"
-            class="view-mode-btn px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40 transition cursor-pointer"
-          >
-            Command
-          </button>
-          <button
-            type="button"
-            data-view-mode="approvers"
-            class="view-mode-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition cursor-pointer"
-          >
-            Approvers
-          </button>
-          <button
-            type="button"
-            data-view-mode="audit"
-            class="view-mode-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition cursor-pointer"
-          >
-            Audit Trail
-          </button>
-        </div>
-      </div>
-
-      <!-- Right: CSV Export & Primary + New JO CTA -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <!-- Mobile Clock Pill -->
-        <div class="md:hidden flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-panel border border-slate-800 text-[11px] font-bold text-amber-300 tabular">
-          <span id="mobileShiftClock">--:--</span>
-        </div>
-
-        <button
-          id="exportCsvBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-panel hover:bg-panelalt text-slate-200 border border-slate-700/80 hover:border-cyan-400/50 text-xs font-semibold transition active:scale-95 cursor-pointer"
-          title="Export filtered Job Orders to CSV"
-        >
-          <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-          </svg>
-          <span class="hidden sm:inline">Export CSV</span>
-        </button>
-
-        <button
-          id="openNewJoBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-glowAmber transition active:scale-95 cursor-pointer"
-        >
-          <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
-          </svg>
-          <span>+ New JO</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Mobile Navigation Drawer -->
-  <div id="mobileNavOverlay" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs hidden lg:hidden">
-    <aside id="mobileNavPanel" class="w-72 max-w-[85vw] h-full bg-slatecmd border-r border-slate-800 p-4 flex flex-col justify-between fade-in">
-      <div class="space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Dispatch Navigation</p>
-            <p id="drawerShiftInfo" class="text-[11px] text-slate-400 tabular mt-0.5">Active Shift • Manila</p>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-subtle border border-hairline text-xs font-mono tabular-nums text-inkMuted">
+            <span>MNL</span>
+            <span id="manilaClock" class="text-ink font-medium">--:--:--</span>
+            <span class="text-hairlineStrong">|</span>
+            <span id="cutoffStatus" class="text-inkMuted">Cutoff 17:00</span>
           </div>
-          <button id="closeNavDrawerBtn" type="button" class="p-2 rounded-lg bg-panel text-slate-300 hover:text-white cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+
+          <button
+            type="button"
+            onclick="openNewOrderModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-ink hover:bg-zinc-800 active:bg-zinc-900 text-white text-xs font-medium transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
-          </button>
-        </div>
-
-        <div class="space-y-1.5">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">Console Views</p>
-          <button type="button" data-drawer-view="command" class="drawer-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 cursor-pointer">
-            <span>Dispatch Command</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20">LIVE</span>
-          </button>
-          <button type="button" data-drawer-view="approvers" class="drawer-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-panel border border-transparent cursor-pointer">
-            <span>Approver Workload</span>
-            <span class="text-[11px] text-slate-500">7 Ops</span>
-          </button>
-          <button type="button" data-drawer-view="audit" class="drawer-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-panel border border-transparent cursor-pointer">
-            <span>Immutable Audit Log</span>
-            <span id="drawerAuditCount" class="text-[11px] text-cyan-400 tabular">0</span>
-          </button>
-        </div>
-
-        <div class="space-y-2 pt-2 border-t border-slate-800/80">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">Quick Actions</p>
-          <button id="drawerNewJoBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>+ Encode New Job Order</span>
-          </button>
-          <button id="drawerResetSeedBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-panel hover:bg-panelalt text-slate-300 border border-slate-700 text-xs font-semibold cursor-pointer">
-            Reset Sample Dispatch Data
+            <span>New Job Order</span>
           </button>
         </div>
       </div>
+    </header>
 
-      <div class="rounded-xl bg-panel border border-slate-800 p-3 text-[11px] text-slate-400 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-slate-200">Approver Roster</span>
-          <span class="text-cyan-400 font-semibold">Active</span>
-        </div>
-        <p class="leading-relaxed text-slate-400">Robina, Eric, Lorran, Mark, Pau, Ren, Cossaine</p>
-      </div>
-    </aside>
-  </div>
-
-  <!-- Main Workspace Container -->
-  <main class="relative max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6 space-y-5">
-
-    <!-- 1. High-Contrast KPI Strip -->
-    <section aria-label="Key Dispatch Metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <!-- Total Job Orders -->
-      <div class="rounded-2xl bg-panel border border-slate-800 hover:border-cyan-500/40 p-4 sm:p-5 transition relative overflow-hidden">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Job Orders</span>
-          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">SHIFT</span>
-        </div>
-        <div class="mt-2.5 flex items-baseline justify-between gap-2">
-          <span id="kpiTotalJo" class="text-2xl sm:text-3xl font-extrabold text-white tabular tracking-tight">0</span>
-          <span id="kpiDropSum" class="text-xs font-semibold text-cyan-300 tabular">0 total drops</span>
-        </div>
-        <p class="mt-1.5 text-[11px] text-slate-400">Active dispatched grocery job orders</p>
-      </div>
-
-      <!-- Ops Approval Rate % -->
-      <div class="rounded-2xl bg-panel border border-emerald-500/25 hover:border-emerald-400/50 p-4 sm:p-5 transition relative overflow-hidden">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ops Approval Rate</span>
-          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">SLA</span>
-        </div>
-        <div class="mt-2.5 flex items-baseline justify-between gap-2">
-          <span id="kpiApprovalRate" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular tracking-tight">0.0%</span>
-          <span id="kpiApprovedCount" class="text-xs font-semibold text-emerald-300/90 tabular">0 approved</span>
-        </div>
-        <div class="mt-2.5 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-          <div id="kpiApprovalBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Pending / Reject Count -->
-      <div class="rounded-2xl bg-panel border border-amber-500/30 hover:border-amber-400/55 p-4 sm:p-5 transition relative overflow-hidden">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pending / Reject</span>
-          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">ACTION</span>
-        </div>
-        <div class="mt-2.5 flex items-baseline justify-between gap-2">
-          <span id="kpiPendingRejectTotal" class="text-2xl sm:text-3xl font-extrabold text-amber-400 tabular tracking-tight">0</span>
-          <span id="kpiPendingRejectSplit" class="text-xs font-semibold text-slate-300 tabular">0 pend • 0 rej</span>
-        </div>
-        <p class="mt-1.5 text-[11px] text-amber-200/75">Requires approver clearance or rider action</p>
-      </div>
-
-      <!-- Backup Rider % -->
-      <div class="rounded-2xl bg-panel border border-cyan-500/25 hover:border-cyan-400/50 p-4 sm:p-5 transition relative overflow-hidden">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Backup Rider %</span>
-          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">RESCUE</span>
-        </div>
-        <div class="mt-2.5 flex items-baseline justify-between gap-2">
-          <span id="kpiBackupRate" class="text-2xl sm:text-3xl font-extrabold text-cyan-300 tabular tracking-tight">0.0%</span>
-          <span id="kpiBackupCount" class="text-xs font-semibold text-cyan-200/85 tabular">0 backup JOs</span>
-        </div>
-        <p class="mt-1.5 text-[11px] text-slate-400">Orders assigned a backup rider support</p>
-      </div>
-    </section>
-
-    <!-- 2. Analytics & Watchlist Grid (Watchlist + Chart + Approver Workload) -->
-    <section aria-label="Dispatch Intelligence" class="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
-      <!-- Grocery Dispatch Watchlist (4 cols on xl) -->
-      <div class="xl:col-span-4 rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3.5">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-amber-400"></span>
-                Grocery Dispatch Watchlist
-              </h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Click a store to filter active dispatch rows</p>
-            </div>
-            <button
-              id="clearGroceryFilterBtn"
-              type="button"
-              class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer"
-            >
-              Clear Store
-            </button>
-          </div>
-
-          <div id="groceryWatchlistContainer" class="space-y-2.5 max-h-[310px] overflow-y-auto pr-1">
-            <!-- Populated dynamically -->
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- KPI Summary Strip -->
+      <section aria-label="Key dispatch metrics" class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-surface border border-hairline rounded-lg p-3.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-inkFaint">Total Job Orders</div>
+          <div class="mt-1.5 flex items-baseline justify-between gap-2">
+            <span id="kpiTotal" class="text-2xl font-semibold tabular-nums tracking-tight text-ink">0</span>
+            <span id="kpiDropsTotal" class="text-xs font-mono tabular-nums text-inkMuted">0 drops</span>
           </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Sorted by pending/rejected &amp; drop volume</span>
-          <span id="watchlistStoreCount" class="font-semibold text-slate-300 tabular">0 stores</span>
-        </div>
-      </div>
-
-      <!-- Rider Drops per Grocery Chart (4 cols on xl) -->
-      <div class="xl:col-span-4 rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
-                Rider Drops per Grocery
-              </h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Primary vs. backup drop distribution by store</p>
-            </div>
-            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-800 text-cyan-300 border border-slate-700">CHART.JS</span>
-          </div>
-          <div class="relative h-[265px] w-full">
-            <canvas id="dropsPerGroceryChart"></canvas>
-          </div>
-        </div>
-        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <div class="flex items-center gap-3">
-            <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-xs bg-cyan-400"></span>Total Drops</span>
-            <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-xs bg-amber-400"></span>Backup JOs</span>
-          </div>
-          <span id="chartTopGrocery" class="text-slate-300 font-semibold truncate max-w-[130px]">--</span>
-        </div>
-      </div>
-
-      <!-- Approver Workload Breakdown (4 cols on xl) -->
-      <div id="approverSection" class="xl:col-span-4 rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3.5">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-                Approver Workload
-              </h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Queue load across 7 dispatch approvers</p>
-            </div>
-            <button
-              id="clearApproverFilterBtn"
-              type="button"
-              class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 cursor-pointer"
-            >
-              Reset Approver
-            </button>
-          </div>
-
-          <div id="approverWorkloadContainer" class="space-y-2 max-h-[310px] overflow-y-auto pr-1">
-            <!-- Populated dynamically -->
+        <div class="bg-surface border border-hairline rounded-lg p-3.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-inkFaint">Ops Approved</div>
+          <div class="mt-1.5 flex items-baseline justify-between gap-2">
+            <span id="kpiApproved" class="text-2xl font-semibold tabular-nums tracking-tight text-okText">0</span>
+            <span id="kpiApprovedRate" class="text-xs font-mono tabular-nums text-inkMuted">0%</span>
           </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Tap an approver to filter queue</span>
-          <span id="bottleneckApproverBadge" class="font-semibold text-amber-300">Checking load...</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Filter & Search Bar + Dispatch Feed / Table -->
-    <section aria-label="Job Order Dispatch Queue" class="rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-white">Active Job Order Dispatch Queue</h2>
-          <p class="text-xs text-slate-400">Lean rider &amp; approver dispatch tracking • Instant status &amp; backup rider updates</p>
+        <div class="bg-surface border border-hairline rounded-lg p-3.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-inkFaint">Pending / Review</div>
+          <div class="mt-1.5 flex items-baseline justify-between gap-2">
+            <span id="kpiPending" class="text-2xl font-semibold tabular-nums tracking-tight text-warnText">0</span>
+            <span class="text-xs font-mono text-inkMuted">Queue</span>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span id="activeFilterSummary" class="px-2.5 py-1.5 rounded-xl bg-slatecmd border border-slate-800 text-slate-300 tabular">
-            Showing all records
-          </span>
-          <button
-            id="resetFiltersBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-xl bg-slatecmd hover:bg-panelalt text-slate-300 border border-slate-700/80 font-semibold transition cursor-pointer"
-          >
-            Reset Filters
-          </button>
-        </div>
-      </div>
-
-      <!-- Search + Status + Grocery Filter Controls -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
-        <!-- Search Input -->
-        <div class="sm:col-span-2 lg:col-span-5 relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
-          </svg>
-          <input
-            id="searchJoInput"
-            type="text"
-            placeholder="Search JO #, grocery, main/backup rider, or approver..."
-            class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slatecmd border border-slate-700/80 focus:border-cyan-400 focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500 transition"
-          />
+        <div class="bg-surface border border-hairline rounded-lg p-3.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-inkFaint">Rejected / Hold</div>
+          <div class="mt-1.5 flex items-baseline justify-between gap-2">
+            <span id="kpiRejected" class="text-2xl font-semibold tabular-nums tracking-tight text-badText">0</span>
+            <span class="text-xs font-mono text-inkMuted">Action</span>
+          </div>
         </div>
 
-        <!-- Status Filter -->
-        <div class="lg:col-span-3">
+        <div class="col-span-2 lg:col-span-1 bg-surface border border-hairline rounded-lg p-3.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-inkFaint">Backup Rider Mix</div>
+          <div class="mt-1.5 flex items-baseline justify-between gap-2">
+            <span id="kpiBackupCount" class="text-2xl font-semibold tabular-nums tracking-tight text-ink">0</span>
+            <span id="kpiMainVsBackup" class="text-xs font-mono tabular-nums text-inkMuted">0 main</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & Search Bar -->
+      <section class="bg-surface border border-hairline rounded-lg p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="statusFilterGroup">
+          <button type="button" data-status="ALL" class="status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-ink text-white cursor-pointer">All</button>
+          <button type="button" data-status="Approved" class="status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-subtle text-inkMuted hover:text-ink border border-hairline cursor-pointer">Approved</button>
+          <button type="button" data-status="Pending" class="status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-subtle text-inkMuted hover:text-ink border border-hairline cursor-pointer">Pending</button>
+          <button type="button" data-status="Rejected" class="status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-subtle text-inkMuted hover:text-ink border border-hairline cursor-pointer">Rejected</button>
+          <button type="button" data-status="BACKUP_ONLY" class="status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-subtle text-inkMuted hover:text-ink border border-hairline cursor-pointer">Backup Only</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
           <select
-            id="statusFilterSelect"
-            aria-label="Filter by approval status"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slatecmd border border-slate-700/80 focus:border-amber-400 focus:outline-none text-xs sm:text-sm text-white cursor-pointer"
+            id="approverFilter"
+            aria-label="Filter by approver"
+            class="h-8 px-2.5 rounded-md bg-subtle border border-hairline text-xs text-ink focus:outline-none focus:border-ink"
           >
-            <option value="ALL">All Statuses</option>
-            <option value="Approved">Approved</option>
-            <option value="Pending">Pending</option>
-            <option value="Not Approved">Not Approved</option>
+            <option value="ALL">All Approvers (7)</option>
+            <option value="Robina">Robina</option>
+            <option value="Eric">Eric</option>
+            <option value="Pau">Pau</option>
+            <option value="Lorran">Lorran</option>
+            <option value="Mark">Mark</option>
+            <option value="Ren">Ren</option>
+            <option value="Cossaine">Cossaine</option>
           </select>
-        </div>
 
-        <!-- Grocery Filter -->
-        <div class="lg:col-span-4">
           <select
-            id="groceryFilterSelect"
-            aria-label="Filter by grocery store"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slatecmd border border-slate-700/80 focus:border-cyan-400 focus:outline-none text-xs sm:text-sm text-white cursor-pointer"
+            id="groceryFilter"
+            aria-label="Filter by grocery"
+            class="h-8 px-2.5 rounded-md bg-subtle border border-hairline text-xs text-ink focus:outline-none focus:border-ink"
           >
             <option value="ALL">All Groceries</option>
           </select>
-        </div>
-      </div>
 
-      <!-- Mobile Responsive Card/Row Feed (< md) -->
-      <div id="mobileDispatchFeed" class="grid grid-cols-1 gap-3 md:hidden">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- Desktop Dispatch Table (>= md) -->
-      <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800/90 bg-slatecmd/70">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slatecmd">
-              <th class="py-3 px-3.5">JO ID &amp; Time</th>
-              <th class="py-3 px-3.5">Grocery Store</th>
-              <th class="py-3 px-3.5">Main Rider</th>
-              <th class="py-3 px-3.5">Backup Rider</th>
-              <th class="py-3 px-3.5 text-center">Drops</th>
-              <th class="py-3 px-3.5">Approver</th>
-              <th class="py-3 px-3.5">Status</th>
-              <th class="py-3 px-3.5 text-right">Quick Dispatch</th>
-            </tr>
-          </thead>
-          <tbody id="desktopDispatchTableBody" class="divide-y divide-slate-800/70 text-xs lg:text-sm">
-            <!-- Populated dynamically -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Empty State -->
-      <div id="emptyDispatchState" class="hidden py-12 px-4 text-center rounded-xl border border-dashed border-slate-800 bg-slatecmd/40">
-        <p class="text-sm font-semibold text-slate-300">No matching Job Orders found</p>
-        <p class="text-xs text-slate-500 mt-1">Adjust your search or status/grocery filters, or encode a new Job Order.</p>
-      </div>
-    </section>
-
-    <!-- 4. Immutable Audit Log Preview Panel -->
-    <section id="auditSection" aria-label="Immutable Audit Log" class="rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-          </span>
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">Immutable Audit Log Preview</h2>
-            <p class="text-[11px] text-slate-400">Append-only dispatch trail recording creations, status changes &amp; backup rider assignments</p>
+          <div class="relative flex-1 sm:w-56">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search JO #, grocery, rider..."
+              class="w-full h-8 pl-2.5 pr-7 rounded-md bg-subtle border border-hairline text-xs text-ink placeholder:text-inkFaint focus:outline-none focus:bg-surface focus:border-ink"
+            />
+            <button
+              id="clearFiltersBtn"
+              type="button"
+              title="Reset filters"
+              class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-[11px] text-inkFaint hover:text-ink px-1 cursor-pointer"
+            >
+              ✕
+            </button>
           </div>
         </div>
-        <span id="auditEntryBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slatecmd border border-slate-800 text-cyan-300 tabular">
-          0 entries
-        </span>
-      </div>
+      </section>
 
-      <div id="auditLogList" class="space-y-2 max-h-[240px] overflow-y-auto pr-1">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-  </main>
-
-  <!-- Lean Main Rider & Backup Rider Encoding Modal / Drawer -->
-  <div id="joModalOverlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="joModalCard" class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-slatecmd border border-slate-700/90 shadow-2xl p-5 sm:p-6 fade-in">
-      <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-800">
-        <div>
-          <span id="joModalTag" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
-            NEW DISPATCH JO
-          </span>
-          <h3 id="joModalTitle" class="text-lg font-extrabold text-white">Encode Job Order</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Lean dispatch entry — plain grocery &amp; backup rider fields only</p>
+      <!-- Analytics Row: Drops Chart + Approver Workload + Grocery Watchlist -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Drops per Grocery Chart -->
+        <div class="xl:col-span-5 bg-surface border border-hairline rounded-lg p-4 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-ink">Rider Drops by Grocery</h2>
+              <p class="text-xs text-inkFaint">Main vs. backup rider drop distribution</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-inkMuted">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-xs bg-zinc-900"></span>Main
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-xs bg-zinc-400"></span>Backup
+              </span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[230px]">
+            <canvas id="dropsChart"></canvas>
+          </div>
         </div>
-        <button id="closeJoModalBtn" type="button" class="p-2 rounded-xl bg-panel hover:bg-panelalt text-slate-300 hover:text-white border border-slate-700/70 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+
+        <!-- Approver Workload -->
+        <div class="xl:col-span-4 bg-surface border border-hairline rounded-lg p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-ink">Approver Queue</h2>
+              <p class="text-xs text-inkFaint">Pending, approved &amp; rejected counts per approver</p>
+            </div>
+            <span class="text-[11px] font-mono text-inkFaint">7 OPS</span>
+          </div>
+          <div id="approverList" class="divide-y divide-hairline"></div>
+        </div>
+
+        <!-- Grocery Dispatch Watchlist -->
+        <div class="xl:col-span-3 bg-surface border border-hairline rounded-lg p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-ink">Grocery Watchlist</h2>
+              <p class="text-xs text-inkFaint">Active stores &amp; open items</p>
+            </div>
+            <span id="watchlistCount" class="text-[11px] font-mono text-inkFaint">0 stores</span>
+          </div>
+          <div id="groceryWatchlist" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- Dispatch Queue Table + Mobile Cards -->
+      <section class="bg-surface border border-hairline rounded-lg overflow-hidden">
+        <div class="px-4 py-3 border-b border-hairline flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-ink">Dispatch Job Orders</h2>
+            <span id="resultCounter" class="text-xs font-mono tabular-nums px-2 py-0.5 rounded bg-subtle text-inkMuted border border-hairline">0 records</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="copyShiftSummary()"
+              class="px-2.5 py-1 rounded border border-hairline bg-subtle hover:bg-zinc-200/70 text-xs font-medium text-ink transition-colors cursor-pointer"
+            >
+              Copy Shift Snapshot
+            </button>
+            <button
+              type="button"
+              onclick="openNewOrderModal()"
+              class="px-2.5 py-1 rounded bg-ink hover:bg-zinc-800 text-xs font-medium text-white transition-colors cursor-pointer"
+            >
+              + Add Order
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-hairline bg-alabaster/70 text-[11px] font-medium uppercase tracking-wider text-inkFaint">
+                <th class="py-2.5 px-4">JO Reference</th>
+                <th class="py-2.5 px-3">Grocery</th>
+                <th class="py-2.5 px-3">Main Rider</th>
+                <th class="py-2.5 px-3">Backup Rider</th>
+                <th class="py-2.5 px-3 text-right">Drops</th>
+                <th class="py-2.5 px-3">Approver</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-hairline text-xs"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="ordersMobileList" class="md:hidden divide-y divide-hairline"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden py-12 px-4 text-center">
+          <p class="text-sm font-medium text-ink">No matching job orders found</p>
+          <p class="text-xs text-inkFaint mt-1">Adjust your search or status filter, or encode a new job order.</p>
+          <button
+            type="button"
+            onclick="resetFilters()"
+            class="mt-3 px-3 py-1.5 rounded-md border border-hairline bg-subtle hover:bg-zinc-200/60 text-xs font-medium text-ink cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-hairline bg-surface">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-inkFaint">
+        <span>Job Order Hub • Minimalist Dispatch Workspace</span>
+        <span class="font-mono">Approvers: Robina • Eric • Pau • Lorran • Mark • Ren • Cossaine</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Create / Edit Job Order Modal -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/35 backdrop-blur-[1px]">
+    <div class="bg-surface border border-hairlineStrong rounded-lg w-full max-w-lg shadow-lg overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-sm font-semibold text-ink">Encode Job Order</h3>
+          <p class="text-[11px] text-inkFaint">Lean dispatch entry with automatic audit logging</p>
+        </div>
+        <button type="button" onclick="closeOrderModal()" class="text-inkFaint hover:text-ink text-sm px-1.5 py-0.5 cursor-pointer">✕</button>
       </div>
 
-      <form id="joForm" class="mt-4 space-y-4">
-        <input type="hidden" id="joEditId" value="" />
+      <form id="orderForm" class="p-5 space-y-4">
+        <input type="hidden" id="editOrderId" />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <!-- JO Number -->
           <div>
-            <label for="joNumberInput" class="block text-xs font-semibold text-slate-300 mb-1.5">JO Reference #</label>
+            <label for="joNumber" class="block text-xs font-medium text-ink mb-1">JO Reference #</label>
             <input
-              id="joNumberInput"
+              id="joNumber"
               type="text"
               required
-              placeholder="e.g. JO-8841"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-panel border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white tabular"
+              placeholder="e.g. JO-2026-104"
+              class="w-full h-9 px-3 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs font-mono text-ink focus:outline-none"
             />
           </div>
 
-          <!-- Drops Count -->
           <div>
-            <label for="joDropsInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Grocery Drops</label>
+            <label for="groceryName" class="block text-xs font-medium text-ink mb-1">Grocery / Store</label>
             <input
-              id="joDropsInput"
+              id="groceryName"
+              type="text"
+              required
+              list="grocerySuggestions"
+              placeholder="e.g. Robinsons Supermarket BGC"
+              class="w-full h-9 px-3 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs text-ink focus:outline-none"
+            />
+            <datalist id="grocerySuggestions">
+              <option value="Robinsons Supermarket"></option>
+              <option value="SM Supermarket"></option>
+              <option value="Puregold"></option>
+              <option value="Waltermart"></option>
+              <option value="Rustan's Fresh"></option>
+              <option value="Landers Superstore"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="mainRider" class="block text-xs font-medium text-ink mb-1">Main Rider</label>
+            <input
+              id="mainRider"
+              type="text"
+              required
+              placeholder="Primary rider name"
+              class="w-full h-9 px-3 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs text-ink focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="backupRider" class="block text-xs font-medium text-ink mb-1">Backup Rider (Optional)</label>
+            <input
+              id="backupRider"
+              type="text"
+              placeholder="Secondary / relief rider"
+              class="w-full h-9 px-3 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs text-ink focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="dropsCount" class="block text-xs font-medium text-ink mb-1">Rider Drops</label>
+            <input
+              id="dropsCount"
               type="number"
               min="1"
-              max="99"
+              max="500"
               required
               value="1"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-panel border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white tabular"
+              class="w-full h-9 px-3 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs font-mono tabular-nums text-ink focus:outline-none"
             />
           </div>
-        </div>
 
-        <!-- Grocery Name (Plain Text Input) -->
-        <div>
-          <label for="joGroceryInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Grocery Store Name</label>
-          <input
-            id="joGroceryInput"
-            type="text"
-            required
-            list="grocerySuggestions"
-            placeholder="e.g. Robinsons Supermarket BGC"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-panel border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder-slate-500"
-          />
-          <datalist id="grocerySuggestions">
-            <option value="SM Supermarket North EDSA"></option>
-            <option value="Robinsons Supermarket BGC"></option>
-            <option value="Puregold Price Club Makati"></option>
-            <option value="WalterMart Pasig"></option>
-            <option value="Shopwise Araneta City"></option>
-            <option value="Landers Superstore Alabang"></option>
-          </datalist>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <!-- Quick Main Rider Select -->
           <div>
-            <label for="joMainRiderSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Main Rider</label>
+            <label for="approverName" class="block text-xs font-medium text-ink mb-1">Ops Approver</label>
             <select
-              id="joMainRiderSelect"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-panel border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white cursor-pointer"
-            >
-              <option value="Carlo Mendoza">Carlo Mendoza</option>
-              <option value="Jomar Bautista">Jomar Bautista</option>
-              <option value="Rodel Villanueva">Rodel Villanueva</option>
-              <option value="Arnel Santos">Arnel Santos</option>
-              <option value="Darwin Reyes">Darwin Reyes</option>
-              <option value="Bryan Flores">Bryan Flores</option>
-              <option value="Kevin Navarro">Kevin Navarro</option>
-              <option value="Marvin Cruz">Marvin Cruz</option>
-            </select>
-          </div>
-
-          <!-- Backup Rider (Plain Text Input) -->
-          <div>
-            <label for="joBackupRiderInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Backup Rider (Optional)</label>
-            <input
-              id="joBackupRiderInput"
-              type="text"
-              placeholder="e.g. Jun Castro"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-panel border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500"
-            />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <!-- Approver Selection (Exact 7 Approvers) -->
-          <div>
-            <label for="joApproverSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Approver</label>
-            <select
-              id="joApproverSelect"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-panel border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white cursor-pointer"
+              id="approverName"
+              class="w-full h-9 px-2.5 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs text-ink focus:outline-none"
             >
               <option value="Robina">Robina</option>
               <option value="Eric">Eric</option>
+              <option value="Pau">Pau</option>
               <option value="Lorran">Lorran</option>
               <option value="Mark">Mark</option>
-              <option value="Pau">Pau</option>
               <option value="Ren">Ren</option>
               <option value="Cossaine">Cossaine</option>
             </select>
           </div>
 
-          <!-- Status Selection -->
           <div>
-            <label for="joStatusSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Approval Status</label>
+            <label for="orderStatus" class="block text-xs font-medium text-ink mb-1">Approval Status</label>
             <select
-              id="joStatusSelect"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-panel border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white cursor-pointer"
+              id="orderStatus"
+              class="w-full h-9 px-2.5 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs text-ink focus:outline-none"
             >
               <option value="Pending">Pending</option>
               <option value="Approved">Approved</option>
-              <option value="Not Approved">Not Approved</option>
+              <option value="Rejected">Rejected</option>
             </select>
           </div>
         </div>
 
-        <!-- Inline Audit Preview Inside Modal -->
-        <div class="rounded-xl bg-panel border border-slate-800 p-3">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 mb-1.5">
-            <span>AUDIT TRAIL PREVIEW (IMMUTABLE ON SAVE)</span>
-            <span class="text-cyan-400">APPEND-ONLY</span>
-          </div>
-          <div id="modalAuditPreview" class="space-y-1 text-[11px] text-slate-300 max-h-24 overflow-y-auto tabular">
-            <!-- Populated when editing or creating -->
-          </div>
+        <div>
+          <label for="dispatchNote" class="block text-xs font-medium text-ink mb-1">Dispatch Note</label>
+          <input
+            id="dispatchNote"
+            type="text"
+            placeholder="Brief handoff or reassignment note"
+            class="w-full h-9 px-3 rounded-md border border-hairline bg-subtle focus:bg-surface focus:border-ink text-xs text-ink focus:outline-none"
+          />
         </div>
 
-        <!-- Form Error Message Box -->
-        <div id="joFormError" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-200"></div>
-
-        <!-- Action Buttons -->
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+        <div class="pt-2 border-t border-hairline flex items-center justify-end gap-2">
           <button
-            id="cancelJoModalBtn"
             type="button"
-            class="px-4 py-2.5 rounded-xl bg-panel hover:bg-panelalt text-slate-300 text-xs sm:text-sm font-semibold border border-slate-700 cursor-pointer"
+            onclick="closeOrderModal()"
+            class="px-3 py-1.5 rounded-md border border-hairline bg-subtle hover:bg-zinc-200/60 text-xs font-medium text-ink cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-glowAmber transition cursor-pointer"
+            class="px-4 py-1.5 rounded-md bg-ink hover:bg-zinc-800 text-xs font-medium text-white cursor-pointer"
           >
             Save Job Order
           </button>
@@ -672,1298 +473,649 @@
     </div>
   </div>
 
-  <!-- Toast Notification Banner (No alert() used anywhere) -->
-  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slatecmd border border-cyan-500/40 px-4 py-3 text-xs sm:text-sm font-semibold text-white shadow-2xl fade-in">
-    <div class="flex items-center gap-2.5">
-      <span id="toastDot" class="h-2.5 w-2.5 rounded-full bg-cyan-400 shrink-0"></span>
-      <span id="toastMessage">Dispatch updated</span>
-    </div>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-md bg-ink text-white text-xs font-medium shadow-md"></div>
 
   <script>
-    /**
-     * Job Order Hub - Dispatch Command Center State & Logic
-     * Self-contained client-side interactive simulation with localStorage persistence
-     * and immutable append-only audit log entries.
-     */
-    (function () {
-      "use strict";
+    const APPROVERS = ['Robina', 'Eric', 'Pau', 'Lorran', 'Mark', 'Ren', 'Cossaine'];
 
-      const STORAGE_KEY_JOS = "jdh_job_orders_v1";
-      const STORAGE_KEY_AUDIT = "jdh_immutable_audit_v1";
+    const INITIAL_ORDERS = [
+      {
+        id: 'jo-1',
+        joNumber: 'JO-2026-101',
+        grocery: 'Robinsons Supermarket',
+        mainRider: 'Carlo Mendoza',
+        backupRider: '',
+        drops: 18,
+        approver: 'Robina',
+        status: 'Approved',
+        note: 'Morning batch dispatched on schedule',
+        updatedAt: '09:15 AM'
+      },
+      {
+        id: 'jo-2',
+        joNumber: 'JO-2026-102',
+        grocery: 'SM Supermarket',
+        mainRider: 'Junrey Santos',
+        backupRider: 'Rodel Cruz',
+        drops: 24,
+        approver: 'Eric',
+        status: 'Pending',
+        note: 'Backup rider assigned for high drop density',
+        updatedAt: '10:05 AM'
+      },
+      {
+        id: 'jo-3',
+        joNumber: 'JO-2026-103',
+        grocery: 'Puregold',
+        mainRider: 'Marlon Reyes',
+        backupRider: '',
+        drops: 14,
+        approver: 'Pau',
+        status: 'Rejected',
+        note: 'Recheck store cutoff window before re-dispatch',
+        updatedAt: '10:42 AM'
+      },
+      {
+        id: 'jo-4',
+        joNumber: 'JO-2026-104',
+        grocery: 'Waltermart',
+        mainRider: 'Kevin Bautista',
+        backupRider: 'Jerome Villanueva',
+        drops: 16,
+        approver: 'Lorran',
+        status: 'Approved',
+        note: 'Cleared by ops',
+        updatedAt: '11:10 AM'
+      },
+      {
+        id: 'jo-5',
+        joNumber: 'JO-2026-105',
+        grocery: 'Landers Superstore',
+        mainRider: 'Arnel Garcia',
+        backupRider: '',
+        drops: 21,
+        approver: 'Mark',
+        status: 'Pending',
+        note: 'Awaiting final ops sign-off',
+        updatedAt: '11:38 AM'
+      },
+      {
+        id: 'jo-6',
+        joNumber: 'JO-2026-106',
+        grocery: 'Rustan\'s Fresh',
+        mainRider: 'Bryan Aquino',
+        backupRider: 'Paolo Navarro',
+        drops: 11,
+        approver: 'Ren',
+        status: 'Approved',
+        note: 'Chilled items routed via backup rider',
+        updatedAt: '12:04 PM'
+      },
+      {
+        id: 'jo-7',
+        joNumber: 'JO-2026-107',
+        grocery: 'SM Supermarket',
+        mainRider: 'Danilo Ramos',
+        backupRider: '',
+        drops: 19,
+        approver: 'Cossaine',
+        status: 'Pending',
+        note: 'Midday wave queued',
+        updatedAt: '12:25 PM'
+      }
+    ];
 
-      const APPROVERS = ["Robina", "Eric", "Lorran", "Mark", "Pau", "Ren", "Cossaine"];
-      const MAIN_RIDERS = [
-        "Carlo Mendoza",
-        "Jomar Bautista",
-        "Rodel Villanueva",
-        "Arnel Santos",
-        "Darwin Reyes",
-        "Bryan Flores",
-        "Kevin Navarro",
-        "Marvin Cruz"
-      ];
+    let orders = loadOrders();
+    let activeStatusFilter = 'ALL';
+    let dropsChartInstance = null;
 
-      // Pre-seeded realistic Philippine grocery delivery dispatch sample records
-      const SEED_JOB_ORDERS = [
-        {
-          id: "jo-101",
-          joNumber: "JO-9041",
-          grocery: "SM Supermarket North EDSA",
-          mainRider: "Carlo Mendoza",
-          backupRider: "",
-          drops: 6,
-          approver: "Robina",
-          status: "Approved",
-          createdAt: "2026-12-10T08:15:00+08:00"
-        },
-        {
-          id: "jo-102",
-          joNumber: "JO-9042",
-          grocery: "Robinsons Supermarket BGC",
-          mainRider: "Jomar Bautista",
-          backupRider: "Jun Castro",
-          drops: 4,
-          approver: "Eric",
-          status: "Pending",
-          createdAt: "2026-12-10T08:42:00+08:00"
-        },
-        {
-          id: "jo-103",
-          joNumber: "JO-9043",
-          grocery: "Puregold Price Club Makati",
-          mainRider: "Rodel Villanueva",
-          backupRider: "",
-          drops: 8,
-          approver: "Lorran",
-          status: "Approved",
-          createdAt: "2026-12-10T09:05:00+08:00"
-        },
-        {
-          id: "jo-104",
-          joNumber: "JO-9044",
-          grocery: "SM Supermarket North EDSA",
-          mainRider: "Arnel Santos",
-          backupRider: "Nino Delgado",
-          drops: 5,
-          approver: "Robina",
-          status: "Not Approved",
-          createdAt: "2026-12-10T09:28:00+08:00"
-        },
-        {
-          id: "jo-105",
-          joNumber: "JO-9045",
-          grocery: "WalterMart Pasig",
-          mainRider: "Darwin Reyes",
-          backupRider: "",
-          drops: 3,
-          approver: "Mark",
-          status: "Approved",
-          createdAt: "2026-12-10T09:50:00+08:00"
-        },
-        {
-          id: "jo-106",
-          joNumber: "JO-9046",
-          grocery: "Shopwise Araneta City",
-          mainRider: "Bryan Flores",
-          backupRider: "Rico Ramos",
-          drops: 5,
-          approver: "Pau",
-          status: "Pending",
-          createdAt: "2026-12-10T10:12:00+08:00"
-        },
-        {
-          id: "jo-107",
-          joNumber: "JO-9047",
-          grocery: "Robinsons Supermarket BGC",
-          mainRider: "Kevin Navarro",
-          backupRider: "",
-          drops: 4,
-          approver: "Ren",
-          status: "Approved",
-          createdAt: "2026-12-10T10:34:00+08:00"
-        },
-        {
-          id: "jo-108",
-          joNumber: "JO-9048",
-          grocery: "Puregold Price Club Makati",
-          mainRider: "Marvin Cruz",
-          backupRider: "Lito Gomez",
-          drops: 7,
-          approver: "Cossaine",
-          status: "Pending",
-          createdAt: "2026-12-10T11:02:00+08:00"
-        },
-        {
-          id: "jo-109",
-          joNumber: "JO-9049",
-          grocery: "Landers Superstore Alabang",
-          mainRider: "Carlo Mendoza",
-          backupRider: "",
-          drops: 6,
-          approver: "Eric",
-          status: "Approved",
-          createdAt: "2026-12-10T11:20:00+08:00"
-        },
-        {
-          id: "jo-110",
-          joNumber: "JO-9050",
-          grocery: "WalterMart Pasig",
-          mainRider: "Jomar Bautista",
-          backupRider: "Jun Castro",
-          drops: 3,
-          approver: "Mark",
-          status: "Not Approved",
-          createdAt: "2026-12-10T11:45:00+08:00"
+    function loadOrders() {
+      try {
+        const saved = localStorage.getItem('joh_minimal_orders_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
-      ];
+      } catch (_) {}
+      return INITIAL_ORDERS.slice();
+    }
 
-      const SEED_AUDIT_LOGS = [
-        {
-          id: "aud-1",
-          joNumber: "JO-9041",
-          actor: "Robina",
-          action: "STATUS_APPROVED",
-          detail: "Approved JO-9041 for SM Supermarket North EDSA (6 drops, Carlo Mendoza)",
-          timestamp: "2026-12-10T08:18:00+08:00",
-          hash: "9f84c2a1"
-        },
-        {
-          id: "aud-2",
-          joNumber: "JO-9042",
-          actor: "Dispatch Desk",
-          action: "BACKUP_RIDER_ASSIGNED",
-          detail: "Assigned backup rider Jun Castro on JO-9042 (Robinsons Supermarket BGC)",
-          timestamp: "2026-12-10T08:45:00+08:00",
-          hash: "4b19e7d0"
-        },
-        {
-          id: "aud-3",
-          joNumber: "JO-9044",
-          actor: "Robina",
-          action: "STATUS_NOT_APPROVED",
-          detail: "Marked JO-9044 as Not Approved; backup rider Nino Delgado flagged",
-          timestamp: "2026-12-10T09:31:00+08:00",
-          hash: "7d30a5e8"
-        },
-        {
-          id: "aud-4",
-          joNumber: "JO-9048",
-          actor: "Dispatch Desk",
-          action: "JO_CREATED",
-          detail: "Encoded JO-9048 • Puregold Price Club Makati • 7 drops • Approver: Cossaine",
-          timestamp: "2026-12-10T11:02:00+08:00",
-          hash: "2c61f8b3"
+    function saveOrders() {
+      try {
+        localStorage.setItem('joh_minimal_orders_v1', JSON.stringify(orders));
+      } catch (_) {}
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function updateManilaClock() {
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat('en-PH', {
+        timeZone: 'Asia/Manila',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const clockEl = document.getElementById('manilaClock');
+      if (clockEl) clockEl.textContent = formatter.format(now);
+    }
+
+    function getFilteredOrders() {
+      const approverVal = document.getElementById('approverFilter').value;
+      const groceryVal = document.getElementById('groceryFilter').value;
+      const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      return orders.filter((o) => {
+        if (activeStatusFilter === 'BACKUP_ONLY' && !o.backupRider) return false;
+        if (
+          activeStatusFilter !== 'ALL' &&
+          activeStatusFilter !== 'BACKUP_ONLY' &&
+          o.status !== activeStatusFilter
+        ) {
+          return false;
         }
-      ];
-
-      // Application State
-      let state = {
-        jobOrders: [],
-        auditLogs: [],
-        filters: {
-          search: "",
-          status: "ALL",
-          grocery: "ALL",
-          approver: "ALL"
-        },
-        activeView: "command"
-      };
-
-      let dropsChartInstance = null;
-      let toastTimer = null;
-
-      // Safe localStorage read/write helpers
-      function loadState() {
-        try {
-          const savedJos = localStorage.getItem(STORAGE_KEY_JOS);
-          const savedAudit = localStorage.getItem(STORAGE_KEY_AUDIT);
-
-          if (savedJos) {
-            const parsedJos = JSON.parse(savedJos);
-            state.jobOrders = Array.isArray(parsedJos) && parsedJos.length ? parsedJos : [...SEED_JOB_ORDERS];
-          } else {
-            state.jobOrders = [...SEED_JOB_ORDERS];
-          }
-
-          if (savedAudit) {
-            const parsedAudit = JSON.parse(savedAudit);
-            state.auditLogs = Array.isArray(parsedAudit) && parsedAudit.length ? parsedAudit : [...SEED_AUDIT_LOGS];
-          } else {
-            state.auditLogs = [...SEED_AUDIT_LOGS];
-          }
-        } catch (err) {
-          console.error("Error loading dispatch state:", err);
-          state.jobOrders = [...SEED_JOB_ORDERS];
-          state.auditLogs = [...SEED_AUDIT_LOGS];
+        if (approverVal !== 'ALL' && o.approver !== approverVal) return false;
+        if (groceryVal !== 'ALL' && o.grocery !== groceryVal) return false;
+        if (searchVal) {
+          const hay = `${o.joNumber} ${o.grocery} ${o.mainRider} ${o.backupRider} ${o.approver} ${o.note}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
         }
+        return true;
+      });
+    }
+
+    function renderKPIs() {
+      const total = orders.length;
+      const approved = orders.filter((o) => o.status === 'Approved').length;
+      const pending = orders.filter((o) => o.status === 'Pending').length;
+      const rejected = orders.filter((o) => o.status === 'Rejected').length;
+      const backupCount = orders.filter((o) => Boolean(o.backupRider && o.backupRider.trim())).length;
+      const mainOnlyCount = total - backupCount;
+      const totalDrops = orders.reduce((acc, o) => acc + (Number(o.drops) || 0), 0);
+      const rate = total > 0 ? Math.round((approved / total) * 100) : 0;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiDropsTotal').textContent = `${totalDrops} drops`;
+      document.getElementById('kpiApproved').textContent = approved;
+      document.getElementById('kpiApprovedRate').textContent = `${rate}%`;
+      document.getElementById('kpiPending').textContent = pending;
+      document.getElementById('kpiRejected').textContent = rejected;
+      document.getElementById('kpiBackupCount').textContent = backupCount;
+      document.getElementById('kpiMainVsBackup').textContent = `${mainOnlyCount} main`;
+    }
+
+    function syncGroceryFilterOptions() {
+      const select = document.getElementById('groceryFilter');
+      const currentVal = select.value;
+      const groceries = Array.from(new Set(orders.map((o) => o.grocery).filter(Boolean))).sort();
+
+      select.innerHTML = `<option value="ALL">All Groceries (${groceries.length})</option>` +
+        groceries.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+
+      if (groceries.includes(currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = 'ALL';
+      }
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('dropsChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const byGrocery = {};
+      orders.forEach((o) => {
+        const g = o.grocery || 'Unspecified';
+        if (!byGrocery[g]) byGrocery[g] = { main: 0, backup: 0 };
+        const drops = Number(o.drops) || 0;
+        if (o.backupRider && o.backupRider.trim()) {
+          byGrocery[g].backup += drops;
+        } else {
+          byGrocery[g].main += drops;
+        }
+      });
+
+      const labels = Object.keys(byGrocery);
+      const mainData = labels.map((k) => byGrocery[k].main);
+      const backupData = labels.map((k) => byGrocery[k].backup);
+
+      if (dropsChartInstance) {
+        dropsChartInstance.destroy();
       }
 
-      function persistState() {
-        try {
-          localStorage.setItem(STORAGE_KEY_JOS, JSON.stringify(state.jobOrders));
-          localStorage.setItem(STORAGE_KEY_AUDIT, JSON.stringify(state.auditLogs));
-        } catch (err) {
-          console.warn("Unable to persist state to localStorage:", err);
-        }
-      }
-
-      // Generate deterministic-looking short audit fingerprint
-      function computeAuditHash(input) {
-        let h = 2166136261;
-        for (let i = 0; i < input.length; i++) {
-          h ^= input.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return (h >>> 0).toString(16).padStart(8, "0").slice(0, 8);
-      }
-
-      // Append an immutable entry to the audit log (never mutates or deletes prior entries)
-      function appendAuditLog(joNumber, action, detail, actor = "Dispatch Desk") {
-        const timestamp = new Date().toISOString();
-        const entry = {
-          id: "aud-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-          joNumber,
-          actor,
-          action,
-          detail,
-          timestamp,
-          hash: computeAuditHash(`${joNumber}|${action}|${detail}|${timestamp}`)
-        };
-        state.auditLogs.unshift(entry);
-        persistState();
-      }
-
-      // Toast notification helper
-      function showToast(message, tone = "cyan") {
-        const banner = document.getElementById("toastBanner");
-        const dot = document.getElementById("toastDot");
-        const text = document.getElementById("toastMessage");
-        if (!banner || !dot || !text) return;
-
-        text.textContent = message;
-        dot.className = "h-2.5 w-2.5 rounded-full shrink-0 " + (
-          tone === "amber" ? "bg-amber-400" :
-          tone === "emerald" ? "bg-emerald-400" :
-          tone === "rose" ? "bg-rose-400" : "bg-cyan-400"
-        );
-        banner.classList.remove("hidden");
-
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          banner.classList.add("hidden");
-        }, 2800);
-      }
-
-      // Live Manila shift clock updater
-      function updateShiftClock() {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString("en-PH", {
-          timeZone: "Asia/Manila",
-          hour12: true,
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
-        const shortTimeStr = now.toLocaleTimeString("en-PH", {
-          timeZone: "Asia/Manila",
-          hour12: false,
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-        const dateStr = now.toLocaleDateString("en-PH", {
-          timeZone: "Asia/Manila",
-          weekday: "short",
-          month: "short",
-          day: "numeric"
-        });
-
-        const clockEl = document.getElementById("liveShiftClock");
-        const dateEl = document.getElementById("liveShiftDate");
-        const mobClockEl = document.getElementById("mobileShiftClock");
-        const drawerShiftEl = document.getElementById("drawerShiftInfo");
-
-        if (clockEl) clockEl.textContent = timeStr;
-        if (dateEl) dateEl.textContent = "• " + dateStr;
-        if (mobClockEl) mobClockEl.textContent = shortTimeStr;
-        if (drawerShiftEl) drawerShiftEl.textContent = `${dateStr} • ${timeStr}`;
-      }
-
-      function formatTimeShort(isoStr) {
-        try {
-          const d = new Date(isoStr);
-          return d.toLocaleTimeString("en-PH", {
-            timeZone: "Asia/Manila",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true
-          });
-        } catch (_) {
-          return "--:--";
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      // Status pill styling helper
-      function getStatusBadgeHtml(status) {
-        if (status === "Approved") {
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Approved
-          </span>`;
-        }
-        if (status === "Not Approved") {
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">
-            <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>Not Approved
-          </span>`;
-        }
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
-          <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span>Pending
-        </span>`;
-      }
-
-      // Compute KPI metrics across all job orders
-      function renderKpis() {
-        const total = state.jobOrders.length;
-        const approved = state.jobOrders.filter((j) => j.status === "Approved").length;
-        const pending = state.jobOrders.filter((j) => j.status === "Pending").length;
-        const rejected = state.jobOrders.filter((j) => j.status === "Not Approved").length;
-        const pendingReject = pending + rejected;
-        const backupCount = state.jobOrders.filter((j) => j.backupRider && j.backupRider.trim().length > 0).length;
-        const totalDrops = state.jobOrders.reduce((sum, j) => sum + (Number(j.drops) || 0), 0);
-
-        const approvalRate = total > 0 ? ((approved / total) * 100).toFixed(1) : "0.0";
-        const backupRate = total > 0 ? ((backupCount / total) * 100).toFixed(1) : "0.0";
-
-        document.getElementById("kpiTotalJo").textContent = String(total);
-        document.getElementById("kpiDropSum").textContent = `${totalDrops} total drops`;
-
-        document.getElementById("kpiApprovalRate").textContent = `${approvalRate}%`;
-        document.getElementById("kpiApprovedCount").textContent = `${approved} approved`;
-        document.getElementById("kpiApprovalBar").style.width = `${Math.min(100, Math.max(0, Number(approvalRate)))}%`;
-
-        document.getElementById("kpiPendingRejectTotal").textContent = String(pendingReject);
-        document.getElementById("kpiPendingRejectSplit").textContent = `${pending} pend • ${rejected} rej`;
-
-        document.getElementById("kpiBackupRate").textContent = `${backupRate}%`;
-        document.getElementById("kpiBackupCount").textContent = `${backupCount} backup JOs`;
-      }
-
-      // Aggregate metrics by Grocery Store
-      function getGroceryStats() {
-        const map = new Map();
-        state.jobOrders.forEach((jo) => {
-          const name = jo.grocery.trim();
-          if (!map.has(name)) {
-            map.set(name, {
-              grocery: name,
-              joCount: 0,
-              drops: 0,
-              approved: 0,
-              pending: 0,
-              rejected: 0,
-              backupCount: 0
-            });
-          }
-          const item = map.get(name);
-          item.joCount += 1;
-          item.drops += Number(jo.drops) || 0;
-          if (jo.status === "Approved") item.approved += 1;
-          else if (jo.status === "Not Approved") item.rejected += 1;
-          else item.pending += 1;
-          if (jo.backupRider && jo.backupRider.trim()) item.backupCount += 1;
-        });
-
-        return Array.from(map.values()).sort((a, b) => {
-          const riskA = a.pending + a.rejected;
-          const riskB = b.pending + b.rejected;
-          if (riskB !== riskA) return riskB - riskA;
-          return b.drops - a.drops;
-        });
-      }
-
-      // Render Grocery Dispatch Watchlist & sync Grocery Filter dropdown
-      function renderGroceryWatchlistAndDropdown() {
-        const stats = getGroceryStats();
-        const container = document.getElementById("groceryWatchlistContainer");
-        const selectEl = document.getElementById("groceryFilterSelect");
-        const clearBtn = document.getElementById("clearGroceryFilterBtn");
-        const countLabel = document.getElementById("watchlistStoreCount");
-
-        if (countLabel) countLabel.textContent = `${stats.length} stores`;
-        if (clearBtn) {
-          clearBtn.classList.toggle("hidden", state.filters.grocery === "ALL");
-        }
-
-        // Preserve dropdown options while keeping current selection
-        const currentGroceryVal = state.filters.grocery;
-        if (selectEl) {
-          selectEl.innerHTML = `<option value="ALL">All Groceries (${stats.length})</option>`;
-          stats.forEach((s) => {
-            const opt = document.createElement("option");
-            opt.value = s.grocery;
-            opt.textContent = `${s.grocery} (${s.drops} drops)`;
-            selectEl.appendChild(opt);
-          });
-          selectEl.value = Array.from(selectEl.options).some((o) => o.value === currentGroceryVal)
-            ? currentGroceryVal
-            : "ALL";
-        }
-
-        if (!container) return;
-        if (stats.length === 0) {
-          container.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">No grocery dispatch activity yet.</p>`;
-          return;
-        }
-
-        container.innerHTML = stats.map((s) => {
-          const actionNeeded = s.pending + s.rejected;
-          const isSelected = state.filters.grocery === s.grocery;
-          const borderClass = isSelected
-            ? "border-amber-400 bg-amber-500/10"
-            : actionNeeded > 0
-              ? "border-amber-500/25 bg-slatecmd/90 hover:border-amber-400/50"
-              : "border-slate-800 bg-slatecmd/70 hover:border-cyan-500/40";
-
-          return `
-            <button
-              type="button"
-              data-watchlist-grocery="${escapeHtml(s.grocery)}"
-              class="watchlist-store-btn w-full text-left rounded-xl border ${borderClass} p-3 transition cursor-pointer"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(s.grocery)}</span>
-                <span class="text-xs font-extrabold text-cyan-300 tabular shrink-0">${s.drops} drops</span>
-              </div>
-              <div class="mt-2 flex items-center justify-between text-[11px] tabular">
-                <div class="flex items-center gap-2">
-                  <span class="text-emerald-400 font-semibold">${s.approved} ok</span>
-                  <span class="text-amber-300 font-semibold">${s.pending} pend</span>
-                  <span class="text-rose-400 font-semibold">${s.rejected} rej</span>
-                </div>
-                <span class="text-slate-400">${s.backupCount} backup</span>
-              </div>
-            </button>
-          `;
-        }).join("");
-      }
-
-      // Render Rider Drops per Grocery Chart using Chart.js
-      function renderDropsChart() {
-        const canvas = document.getElementById("dropsPerGroceryChart");
-        const topLabel = document.getElementById("chartTopGrocery");
-        if (!canvas || typeof Chart === "undefined") return;
-
-        const stats = getGroceryStats().slice(0, 6);
-        const labels = stats.map((s) => s.grocery.split(" ").slice(0, 2).join(" "));
-        const dropValues = stats.map((s) => s.drops);
-        const backupValues = stats.map((s) => s.backupCount);
-
-        if (topLabel) {
-          topLabel.textContent = stats.length ? `Top: ${labels[0]} (${dropValues[0]})` : "--";
-        }
-
-        if (dropsChartInstance) {
-          dropsChartInstance.destroy();
-        }
-
-        dropsChartInstance = new Chart(canvas.getContext("2d"), {
-          type: "bar",
-          data: {
-            labels,
-            datasets: [
-              {
-                label: "Grocery Drops",
-                data: dropValues,
-                backgroundColor: "rgba(6, 182, 212, 0.78)",
-                borderColor: "#22d3ee",
-                borderWidth: 1,
-                borderRadius: 6,
-                barPercentage: 0.72
-              },
-              {
-                label: "Backup JOs",
-                data: backupValues,
-                backgroundColor: "rgba(245, 158, 11, 0.85)",
-                borderColor: "#fbbf24",
-                borderWidth: 1,
-                borderRadius: 6,
-                barPercentage: 0.72
-              }
-            ]
+      dropsChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Main Rider Drops',
+              data: mainData,
+              backgroundColor: '#18181B',
+              borderRadius: 4,
+              maxBarThickness: 28
+            },
+            {
+              label: 'Backup Rider Drops',
+              data: backupData,
+              backgroundColor: '#A1A1AA',
+              borderRadius: 4,
+              maxBarThickness: 28
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#18181B',
+              titleColor: '#FFFFFF',
+              bodyColor: '#E4E4E7',
+              padding: 10,
+              cornerRadius: 6
+            }
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                display: false
-              },
-              tooltip: {
-                backgroundColor: "#0d1424",
-                titleColor: "#f8fafc",
-                bodyColor: "#cbd5e1",
-                borderColor: "#334155",
-                borderWidth: 1,
-                padding: 10
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: '#52525B',
+                font: { size: 11, family: 'Inter, sans-serif' }
               }
             },
-            scales: {
-              x: {
-                ticks: {
-                  color: "#94a3b8",
-                  font: { size: 11, weight: "600" }
-                },
-                grid: {
-                  display: false
-                }
-              },
-              y: {
-                beginAtZero: true,
-                ticks: {
-                  stepSize: 2,
-                  color: "#64748b",
-                  font: { size: 11 }
-                },
-                grid: {
-                  color: "rgba(51, 65, 85, 0.35)"
-                }
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              border: { display: false, dash: [3, 3] },
+              grid: { color: '#E5E5E0' },
+              ticks: {
+                color: '#71717A',
+                font: { size: 11, family: 'JetBrains Mono, monospace' }
               }
             }
           }
-        });
+        }
+      });
+    }
+
+    function renderApproverQueue() {
+      const container = document.getElementById('approverList');
+      container.innerHTML = APPROVERS.map((name) => {
+        const items = orders.filter((o) => o.approver === name);
+        const approved = items.filter((o) => o.status === 'Approved').length;
+        const pending = items.filter((o) => o.status === 'Pending').length;
+        const rejected = items.filter((o) => o.status === 'Rejected').length;
+
+        return `
+          <div class="py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-medium text-ink truncate">${escapeHtml(name)}</span>
+              <span class="text-[11px] font-mono text-inkFaint">(${items.length})</span>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-[11px] tabular-nums shrink-0">
+              <span class="px-1.5 py-0.5 rounded bg-okBg text-okText border border-okBorder" title="Approved">${approved} OK</span>
+              <span class="px-1.5 py-0.5 rounded bg-warnBg text-warnText border border-warnBorder" title="Pending">${pending} PND</span>
+              <span class="px-1.5 py-0.5 rounded bg-badBg text-badText border border-badBorder" title="Rejected">${rejected} REJ</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGroceryWatchlist() {
+      const container = document.getElementById('groceryWatchlist');
+      const map = {};
+
+      orders.forEach((o) => {
+        const g = o.grocery || 'Unspecified';
+        if (!map[g]) map[g] = { name: g, ordersCount: 0, openCount: 0, drops: 0 };
+        map[g].ordersCount += 1;
+        map[g].drops += Number(o.drops) || 0;
+        if (o.status !== 'Approved') map[g].openCount += 1;
+      });
+
+      const list = Object.values(map).sort((a, b) => b.openCount - a.openCount || b.drops - a.drops);
+      document.getElementById('watchlistCount').textContent = `${list.length} stores`;
+
+      container.innerHTML = list.slice(0, 5).map((item) => {
+        const badgeClass = item.openCount > 0
+          ? 'bg-warnBg text-warnText border-warnBorder'
+          : 'bg-okBg text-okText border-okBorder';
+        const badgeLabel = item.openCount > 0 ? `${item.openCount} open` : 'Clear';
+
+        return `
+          <div class="p-2.5 rounded-md bg-alabaster border border-hairline flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-ink truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] font-mono text-inkFaint tabular-nums">${item.ordersCount} JO • ${item.drops} drops</div>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono border shrink-0 ${badgeClass}">
+              ${badgeLabel}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function statusBadge(status) {
+      if (status === 'Approved') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-okBg text-okText border border-okBorder">Approved</span>';
+      }
+      if (status === 'Rejected') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-badBg text-badText border border-badBorder">Rejected</span>';
+      }
+      return '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-warnBg text-warnText border border-warnBorder">Pending</span>';
+    }
+
+    function renderOrdersQueue() {
+      const filtered = getFilteredOrders();
+      const tbody = document.getElementById('ordersTableBody');
+      const mobileList = document.getElementById('ordersMobileList');
+      const emptyState = document.getElementById('emptyState');
+
+      document.getElementById('resultCounter').textContent =
+        `${filtered.length} ${filtered.length === 1 ? 'record' : 'records'}`;
+
+      const hasActiveSearch = Boolean(document.getElementById('searchInput').value.trim());
+      document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hasActiveSearch);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
       }
 
-      // Render Approver Workload breakdown across Robina, Eric, Lorran, Mark, Pau, Ren, Cossaine
-      function renderApproverWorkload() {
-        const container = document.getElementById("approverWorkloadContainer");
-        const clearBtn = document.getElementById("clearApproverFilterBtn");
-        const badgeEl = document.getElementById("bottleneckApproverBadge");
+      emptyState.classList.add('hidden');
 
-        if (clearBtn) {
-          clearBtn.classList.toggle("hidden", state.filters.approver === "ALL");
-        }
-
-        const workload = APPROVERS.map((name) => {
-          const items = state.jobOrders.filter((j) => j.approver === name);
-          const approved = items.filter((j) => j.status === "Approved").length;
-          const pending = items.filter((j) => j.status === "Pending").length;
-          const rejected = items.filter((j) => j.status === "Not Approved").length;
-          return {
-            name,
-            total: items.length,
-            approved,
-            pending,
-            rejected,
-            openQueue: pending + rejected
-          };
-        });
-
-        const highestLoad = [...workload].sort((a, b) => b.openQueue - a.openQueue || b.total - a.total)[0];
-        if (badgeEl) {
-          badgeEl.textContent = highestLoad && highestLoad.openQueue > 0
-            ? `Watch: ${highestLoad.name} (${highestLoad.openQueue} open)`
-            : "Queues clear";
-        }
-
-        if (!container) return;
-        container.innerHTML = workload.map((w) => {
-          const isSelected = state.filters.approver === w.name;
-          const fillPct = w.total > 0 ? Math.round((w.approved / w.total) * 100) : 0;
-
-          return `
-            <button
-              type="button"
-              data-approver-name="${escapeHtml(w.name)}"
-              class="approver-filter-btn w-full text-left rounded-xl border ${
-                isSelected
-                  ? "border-cyan-400 bg-cyan-500/10"
-                  : "border-slate-800 bg-slatecmd/75 hover:border-slate-700"
-              } p-2.5 transition cursor-pointer"
-            >
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-white">${escapeHtml(w.name)}</span>
-                <div class="flex items-center gap-2 tabular text-[11px]">
-                  <span class="text-emerald-400 font-semibold">${w.approved}✓</span>
-                  <span class="text-amber-300 font-semibold">${w.pending}P</span>
-                  <span class="text-rose-400 font-semibold">${w.rejected}X</span>
-                  <span class="text-slate-400">(${w.total})</span>
-                </div>
+      tbody.innerHTML = filtered.map((o) => {
+        const nextStatus = o.status === 'Approved' ? 'Pending' : 'Approved';
+        return `
+          <tr class="hover:bg-alabaster/70 transition-colors">
+            <td class="py-3 px-4 font-mono font-medium text-ink whitespace-nowrap">
+              <div>${escapeHtml(o.joNumber)}</div>
+              <div class="text-[11px] text-inkFaint font-sans font-normal">${escapeHtml(o.updatedAt || '')}</div>
+            </td>
+            <td class="py-3 px-3 text-ink font-medium">
+              <div>${escapeHtml(o.grocery)}</div>
+              ${o.note ? `<div class="text-[11px] text-inkFaint font-normal truncate max-w-[200px]">${escapeHtml(o.note)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 text-ink">${escapeHtml(o.mainRider)}</td>
+            <td class="py-3 px-3 text-inkMuted">
+              ${o.backupRider
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-subtle border border-hairline text-ink">${escapeHtml(o.backupRider)}</span>`
+                : '<span class="text-inkFaint">—</span>'}
+            </td>
+            <td class="py-3 px-3 text-right font-mono tabular-nums font-medium text-ink">${Number(o.drops) || 0}</td>
+            <td class="py-3 px-3 text-ink">${escapeHtml(o.approver)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${statusBadge(o.status)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="toggleOrderStatus('${o.id}', '${nextStatus}')"
+                  class="px-2 py-1 rounded border border-hairline bg-surface hover:bg-subtle text-[11px] font-medium text-ink cursor-pointer"
+                >
+                  ${o.status === 'Approved' ? 'Set Pending' : 'Approve'}
+                </button>
+                <button
+                  type="button"
+                  onclick="openEditOrderModal('${o.id}')"
+                  class="px-2 py-1 rounded border border-hairline bg-surface hover:bg-subtle text-[11px] font-medium text-ink cursor-pointer"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteOrder('${o.id}')"
+                  class="px-2 py-1 rounded border border-hairline bg-surface hover:bg-badBg hover:text-badText hover:border-badBorder text-[11px] font-medium text-inkFaint cursor-pointer"
+                >
+                  Delete
+                </button>
               </div>
-              <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width: ${fillPct}%"></div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = filtered.map((o) => {
+        const nextStatus = o.status === 'Approved' ? 'Pending' : 'Approved';
+        return `
+          <div class="p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-semibold text-ink">${escapeHtml(o.joNumber)}</span>
+                  ${statusBadge(o.status)}
+                </div>
+                <div class="text-sm font-medium text-ink mt-0.5">${escapeHtml(o.grocery)}</div>
               </div>
-            </button>
-          `;
-        }).join("");
-      }
-
-      // Filter Job Orders based on search, status, grocery, and approver
-      function getFilteredJobOrders() {
-        const q = state.filters.search.trim().toLowerCase();
-        return state.jobOrders.filter((jo) => {
-          if (state.filters.status !== "ALL" && jo.status !== state.filters.status) return false;
-          if (state.filters.grocery !== "ALL" && jo.grocery !== state.filters.grocery) return false;
-          if (state.filters.approver !== "ALL" && jo.approver !== state.filters.approver) return false;
-
-          if (q) {
-            const haystack = [
-              jo.joNumber,
-              jo.grocery,
-              jo.mainRider,
-              jo.backupRider || "",
-              jo.approver,
-              jo.status
-            ].join(" ").toLowerCase();
-            if (!haystack.includes(q)) return false;
-          }
-          return true;
-        });
-      }
-
-      // Render Desktop Table & Mobile Feed + Active Filter Summary
-      function renderDispatchQueue() {
-        const filtered = getFilteredJobOrders();
-        const tbody = document.getElementById("desktopDispatchTableBody");
-        const mobileFeed = document.getElementById("mobileDispatchFeed");
-        const emptyState = document.getElementById("emptyDispatchState");
-        const summaryEl = document.getElementById("activeFilterSummary");
-
-        const filterParts = [];
-        if (state.filters.status !== "ALL") filterParts.push(`Status: ${state.filters.status}`);
-        if (state.filters.grocery !== "ALL") filterParts.push(`Store: ${state.filters.grocery}`);
-        if (state.filters.approver !== "ALL") filterParts.push(`Approver: ${state.filters.approver}`);
-        if (state.filters.search.trim()) filterParts.push(`Search: "${state.filters.search.trim()}"`);
-
-        if (summaryEl) {
-          summaryEl.textContent = filterParts.length
-            ? `${filtered.length} matched • ${filterParts.join(" | ")}`
-            : `Showing all ${filtered.length} job orders`;
-        }
-
-        if (filtered.length === 0) {
-          if (tbody) tbody.innerHTML = "";
-          if (mobileFeed) mobileFeed.innerHTML = "";
-          if (emptyState) emptyState.classList.remove("hidden");
-          return;
-        }
-
-        if (emptyState) emptyState.classList.add("hidden");
-
-        // Desktop Table Rows
-        if (tbody) {
-          tbody.innerHTML = filtered.map((jo) => {
-            const hasBackup = jo.backupRider && jo.backupRider.trim().length > 0;
-            return `
-              <tr class="hover:bg-panel/80 transition">
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  <div class="font-extrabold text-amber-300 tabular">${escapeHtml(jo.joNumber)}</div>
-                  <div class="text-[11px] text-slate-400 tabular">${formatTimeShort(jo.createdAt)}</div>
-                </td>
-                <td class="py-3 px-3.5">
-                  <div class="font-semibold text-white">${escapeHtml(jo.grocery)}</div>
-                </td>
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  <div class="font-medium text-slate-200">${escapeHtml(jo.mainRider)}</div>
-                </td>
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  ${
-                    hasBackup
-                      ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(jo.backupRider)}</span>`
-                      : `<span class="text-xs text-slate-500">—</span>`
-                  }
-                </td>
-                <td class="py-3 px-3.5 text-center whitespace-nowrap">
-                  <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-slate-800 text-white font-bold text-xs tabular">${Number(jo.drops) || 0}</span>
-                </td>
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  <span class="font-semibold text-slate-200">${escapeHtml(jo.approver)}</span>
-                </td>
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  ${getStatusBadgeHtml(jo.status)}
-                </td>
-                <td class="py-3 px-3.5 text-right whitespace-nowrap">
-                  <div class="inline-flex items-center gap-1">
-                    <button
-                      type="button"
-                      data-quick-status="${escapeHtml(jo.id)}|Approved"
-                      title="Mark Approved"
-                      class="quick-status-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 cursor-pointer"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      data-quick-status="${escapeHtml(jo.id)}|Not Approved"
-                      title="Mark Not Approved"
-                      class="quick-status-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer"
-                    >
-                      Reject
-                    </button>
-                    <button
-                      type="button"
-                      data-edit-jo="${escapeHtml(jo.id)}"
-                      class="edit-jo-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer"
-                    >
-                      Edit
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          }).join("");
-        }
-
-        // Mobile Card/Row Feed
-        if (mobileFeed) {
-          mobileFeed.innerHTML = filtered.map((jo) => {
-            const hasBackup = jo.backupRider && jo.backupRider.trim().length > 0;
-            return `
-              <article class="rounded-xl bg-slatecmd border border-slate-800 p-3.5 space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="text-sm font-extrabold text-amber-300 tabular">${escapeHtml(jo.joNumber)}</span>
-                      <span class="text-[11px] text-slate-400 tabular">${formatTimeShort(jo.createdAt)}</span>
-                    </div>
-                    <h3 class="text-sm font-bold text-white mt-0.5">${escapeHtml(jo.grocery)}</h3>
-                  </div>
-                  ${getStatusBadgeHtml(jo.status)}
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 text-xs bg-panel/80 rounded-xl p-2.5 border border-slate-800/80">
-                  <div>
-                    <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Main Rider</span>
-                    <span class="font-semibold text-slate-200">${escapeHtml(jo.mainRider)}</span>
-                  </div>
-                  <div>
-                    <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Backup Rider</span>
-                    <span class="font-semibold ${hasBackup ? "text-cyan-300" : "text-slate-500"}">
-                      ${hasBackup ? escapeHtml(jo.backupRider) : "None assigned"}
-                    </span>
-                  </div>
-                  <div>
-                    <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Approver</span>
-                    <span class="font-semibold text-slate-200">${escapeHtml(jo.approver)}</span>
-                  </div>
-                  <div>
-                    <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Grocery Drops</span>
-                    <span class="font-bold text-cyan-300 tabular">${Number(jo.drops) || 0} drops</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      data-quick-status="${escapeHtml(jo.id)}|Approved"
-                      class="quick-status-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 cursor-pointer"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      data-quick-status="${escapeHtml(jo.id)}|Pending"
-                      class="quick-status-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 cursor-pointer"
-                    >
-                      Pending
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    data-edit-jo="${escapeHtml(jo.id)}"
-                    class="edit-jo-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-panel hover:bg-panelalt text-amber-300 border border-slate-700 cursor-pointer"
-                  >
-                    Edit / Backup
-                  </button>
-                </div>
-              </article>
-            `;
-          }).join("");
-        }
-      }
-
-      // Render Immutable Audit Log Preview
-      function renderAuditLogs() {
-        const listEl = document.getElementById("auditLogList");
-        const badgeEl = document.getElementById("auditEntryBadge");
-        const drawerCountEl = document.getElementById("drawerAuditCount");
-
-        if (badgeEl) badgeEl.textContent = `${state.auditLogs.length} immutable entries`;
-        if (drawerCountEl) drawerCountEl.textContent = String(state.auditLogs.length);
-
-        if (!listEl) return;
-        if (state.auditLogs.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No audit events recorded yet.</p>`;
-          return;
-        }
-
-        listEl.innerHTML = state.auditLogs.slice(0, 15).map((entry) => {
-          const actionColor = entry.action.includes("APPROVED") && !entry.action.includes("NOT_")
-            ? "text-emerald-300 bg-emerald-500/10 border-emerald-500/25"
-            : entry.action.includes("NOT_APPROVED")
-              ? "text-rose-300 bg-rose-500/10 border-rose-500/25"
-              : "text-cyan-300 bg-cyan-500/10 border-cyan-500/25";
-
-          return `
-            <div class="rounded-xl bg-slatecmd/85 border border-slate-800/90 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <div class="space-y-0.5 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${actionColor}">${escapeHtml(entry.action)}</span>
-                  <span class="font-extrabold text-amber-300 tabular">${escapeHtml(entry.joNumber)}</span>
-                  <span class="text-slate-400">by <strong class="text-slate-200">${escapeHtml(entry.actor)}</strong></span>
-                </div>
-                <p class="text-slate-300 truncate sm:whitespace-normal">${escapeHtml(entry.detail)}</p>
-              </div>
-              <div class="flex items-center gap-2.5 text-[11px] text-slate-500 tabular shrink-0">
-                <span class="px-1.5 py-0.5 rounded bg-panel border border-slate-800 text-slate-400">#${escapeHtml(entry.hash)}</span>
-                <span>${formatTimeShort(entry.timestamp)}</span>
+              <div class="text-right font-mono tabular-nums">
+                <div class="text-xs font-semibold text-ink">${Number(o.drops) || 0} drops</div>
+                <div class="text-[11px] text-inkFaint">Ops: ${escapeHtml(o.approver)}</div>
               </div>
             </div>
-          `;
-        }).join("");
-      }
 
-      // Render audit trail preview inside the JO modal
-      function renderModalAuditPreview(joNumber) {
-        const previewEl = document.getElementById("modalAuditPreview");
-        if (!previewEl) return;
+            <div class="text-xs text-inkMuted flex flex-wrap gap-x-4 gap-y-1">
+              <span>Main: <strong class="font-medium text-ink">${escapeHtml(o.mainRider)}</strong></span>
+              <span>Backup: <strong class="font-medium text-ink">${escapeHtml(o.backupRider || 'None')}</strong></span>
+            </div>
 
-        const matching = joNumber
-          ? state.auditLogs.filter((a) => a.joNumber.toLowerCase() === joNumber.trim().toLowerCase())
-          : [];
+            ${o.note ? `<p class="text-xs text-inkFaint">${escapeHtml(o.note)}</p>` : ''}
 
-        const items = matching.length ? matching.slice(0, 4) : state.auditLogs.slice(0, 3);
-        previewEl.innerHTML = items.map((a) => `
-          <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/70 last:border-none">
-            <span class="truncate text-slate-300"><strong class="text-amber-300">${escapeHtml(a.joNumber)}</strong> • ${escapeHtml(a.detail)}</span>
-            <span class="text-slate-500 shrink-0">${formatTimeShort(a.timestamp)}</span>
+            <div class="pt-1 flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onclick="toggleOrderStatus('${o.id}', '${nextStatus}')"
+                class="px-2.5 py-1 rounded border border-hairline bg-subtle text-xs font-medium text-ink cursor-pointer"
+              >
+                ${o.status === 'Approved' ? 'Set Pending' : 'Approve'}
+              </button>
+              <button
+                type="button"
+                onclick="openEditOrderModal('${o.id}')"
+                class="px-2.5 py-1 rounded border border-hairline bg-subtle text-xs font-medium text-ink cursor-pointer"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onclick="deleteOrder('${o.id}')"
+                class="px-2.5 py-1 rounded border border-badBorder bg-badBg text-xs font-medium text-badText cursor-pointer"
+              >
+                Delete
+              </button>
+            </div>
           </div>
-        `).join("");
-      }
+        `;
+      }).join('');
+    }
 
-      // Master render pipeline
-      function renderAll() {
-        renderKpis();
-        renderGroceryWatchlistAndDropdown();
-        renderDropsChart();
-        renderApproverWorkload();
-        renderDispatchQueue();
-        renderAuditLogs();
-      }
+    function openNewOrderModal() {
+      document.getElementById('modalTitle').textContent = 'Encode Job Order';
+      document.getElementById('editOrderId').value = '';
+      document.getElementById('orderForm').reset();
+      const nextNum = 100 + orders.length + 1;
+      document.getElementById('joNumber').value = `JO-2026-${nextNum}`;
+      document.getElementById('dropsCount').value = '10';
+      document.getElementById('orderStatus').value = 'Pending';
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('groceryName').focus();
+    }
 
-      // Open JO modal for creating a new JO or editing an existing JO
-      function openJoModal(existingJoId = null) {
-        const overlay = document.getElementById("joModalOverlay");
-        const titleEl = document.getElementById("joModalTitle");
-        const tagEl = document.getElementById("joModalTag");
-        const errEl = document.getElementById("joFormError");
+    function openEditOrderModal(id) {
+      const target = orders.find((o) => o.id === id);
+      if (!target) return;
+      document.getElementById('modalTitle').textContent = `Edit ${target.joNumber}`;
+      document.getElementById('editOrderId').value = target.id;
+      document.getElementById('joNumber').value = target.joNumber;
+      document.getElementById('groceryName').value = target.grocery;
+      document.getElementById('mainRider').value = target.mainRider;
+      document.getElementById('backupRider').value = target.backupRider || '';
+      document.getElementById('dropsCount').value = target.drops;
+      document.getElementById('approverName').value = target.approver;
+      document.getElementById('orderStatus').value = target.status;
+      document.getElementById('dispatchNote').value = target.note || '';
 
-        const editIdInput = document.getElementById("joEditId");
-        const joNumInput = document.getElementById("joNumberInput");
-        const groceryInput = document.getElementById("joGroceryInput");
-        const mainRiderSelect = document.getElementById("joMainRiderSelect");
-        const backupRiderInput = document.getElementById("joBackupRiderInput");
-        const dropsInput = document.getElementById("joDropsInput");
-        const approverSelect = document.getElementById("joApproverSelect");
-        const statusSelect = document.getElementById("joStatusSelect");
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
 
-        if (errEl) {
-          errEl.classList.add("hidden");
-          errEl.textContent = "";
-        }
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
 
-        if (existingJoId) {
-          const jo = state.jobOrders.find((item) => item.id === existingJoId);
-          if (!jo) return;
-
-          titleEl.textContent = `Update ${jo.joNumber}`;
-          tagEl.textContent = "EDIT DISPATCH & BACKUP RIDER";
-          editIdInput.value = jo.id;
-          joNumInput.value = jo.joNumber;
-          groceryInput.value = jo.grocery;
-
-          if (!Array.from(mainRiderSelect.options).some((o) => o.value === jo.mainRider)) {
-            const customOpt = document.createElement("option");
-            customOpt.value = jo.mainRider;
-            customOpt.textContent = jo.mainRider;
-            mainRiderSelect.appendChild(customOpt);
-          }
-          mainRiderSelect.value = jo.mainRider;
-          backupRiderInput.value = jo.backupRider || "";
-          dropsInput.value = jo.drops || 1;
-          approverSelect.value = jo.approver;
-          statusSelect.value = jo.status;
-          renderModalAuditPreview(jo.joNumber);
-        } else {
-          const nextNum = 9051 + state.jobOrders.length;
-          titleEl.textContent = "Encode Job Order";
-          tagEl.textContent = "NEW DISPATCH JO";
-          editIdInput.value = "";
-          joNumInput.value = `JO-${nextNum}`;
-          groceryInput.value = "";
-          mainRiderSelect.value = MAIN_RIDERS[0];
-          backupRiderInput.value = "";
-          dropsInput.value = "2";
-          approverSelect.value = APPROVERS[0];
-          statusSelect.value = "Pending";
-          renderModalAuditPreview("");
-        }
-
-        overlay.classList.remove("hidden");
-        overlay.classList.add("flex");
-        setTimeout(() => groceryInput.focus(), 40);
-      }
-
-      function closeJoModal() {
-        const overlay = document.getElementById("joModalOverlay");
-        if (!overlay) return;
-        overlay.classList.add("hidden");
-        overlay.classList.remove("flex");
-      }
-
-      // Handle JO form submission (Create or Update)
-      function handleJoFormSubmit(event) {
-        event.preventDefault();
-        const errEl = document.getElementById("joFormError");
-
-        const editId = document.getElementById("joEditId").value.trim();
-        const joNumber = document.getElementById("joNumberInput").value.trim();
-        const grocery = document.getElementById("joGroceryInput").value.trim();
-        const mainRider = document.getElementById("joMainRiderSelect").value.trim();
-        const backupRider = document.getElementById("joBackupRiderInput").value.trim();
-        const drops = Math.max(1, parseInt(document.getElementById("joDropsInput").value, 10) || 1);
-        const approver = document.getElementById("joApproverSelect").value;
-        const status = document.getElementById("joStatusSelect").value;
-
-        if (!joNumber || !grocery || !mainRider) {
-          errEl.textContent = "Please fill in the JO Reference #, Grocery Store Name, and Main Rider.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-
-        if (editId) {
-          const idx = state.jobOrders.findIndex((j) => j.id === editId);
-          if (idx === -1) return;
-
-          const prev = state.jobOrders[idx];
-          const updated = {
-            ...prev,
-            joNumber,
-            grocery,
-            mainRider,
-            backupRider,
-            drops,
-            approver,
-            status
-          };
-          state.jobOrders[idx] = updated;
-
-          const changes = [];
-          if (prev.status !== status) changes.push(`status ${prev.status} → ${status}`);
-          if ((prev.backupRider || "") !== backupRider) {
-            changes.push(backupRider ? `backup rider set to ${backupRider}` : "backup rider cleared");
-          }
-          if (prev.mainRider !== mainRider) changes.push(`main rider ${prev.mainRider} → ${mainRider}`);
-          if (prev.approver !== approver) changes.push(`approver ${prev.approver} → ${approver}`);
-          if (prev.drops !== drops) changes.push(`drops ${prev.drops} → ${drops}`);
-          if (prev.grocery !== grocery) changes.push(`grocery ${prev.grocery} → ${grocery}`);
-
-          appendAuditLog(
-            joNumber,
-            "JO_UPDATED",
-            changes.length ? `Updated ${joNumber}: ${changes.join(", ")}` : `Saved ${joNumber} (${status})`,
-            approver
-          );
-          persistState();
-          closeJoModal();
-          renderAll();
-          showToast(`${joNumber} updated (${status})`, "emerald");
-        } else {
-          const newJo = {
-            id: "jo-" + Date.now(),
-            joNumber,
-            grocery,
-            mainRider,
-            backupRider,
-            drops,
-            approver,
-            status,
-            createdAt: new Date().toISOString()
-          };
-          state.jobOrders.unshift(newJo);
-
-          const backupNote = backupRider ? ` • Backup: ${backupRider}` : "";
-          appendAuditLog(
-            joNumber,
-            "JO_CREATED",
-            `Encoded ${joNumber} • ${grocery} • ${drops} drops • Main: ${mainRider}${backupNote} • Approver: ${approver} (${status})`,
-            approver
-          );
-          persistState();
-          closeJoModal();
-          renderAll();
-          showToast(`${joNumber} encoded for ${grocery}`, "cyan");
-        }
-      }
-
-      // Quick inline status update from table/card row
-      function handleQuickStatus(joId, newStatus) {
-        const jo = state.jobOrders.find((item) => item.id === joId);
-        if (!jo) return;
-        const oldStatus = jo.status;
-        if (oldStatus === newStatus) {
-          showToast(`${jo.joNumber} is already ${newStatus}`, "amber");
-          return;
-        }
-        jo.status = newStatus;
-
-        const actionCode =
-          newStatus === "Approved" ? "STATUS_APPROVED" :
-          newStatus === "Not Approved" ? "STATUS_NOT_APPROVED" :
-          "STATUS_PENDING";
-
-        appendAuditLog(
-          jo.joNumber,
-          actionCode,
-          `Status changed ${oldStatus} → ${newStatus} for ${jo.grocery} (${jo.mainRider})`,
-          jo.approver
-        );
-        persistState();
-        renderAll();
-        showToast(`${jo.joNumber} marked ${newStatus}`, newStatus === "Approved" ? "emerald" : "amber");
-      }
-
-      // Export currently filtered Job Orders to CSV
-      function exportFilteredCsv() {
-        const rows = getFilteredJobOrders();
-        if (!rows.length) {
-          showToast("No Job Orders to export under current filter", "amber");
-          return;
-        }
-
-        const headers = [
-          "JO Number",
-          "Grocery Store",
-          "Main Rider",
-          "Backup Rider",
-          "Grocery Drops",
-          "Approver",
-          "Status",
-          "Encoded At"
-        ];
-
-        const csvLines = [
-          headers.join(","),
-          ...rows.map((r) => [
-            r.joNumber,
-            r.grocery,
-            r.mainRider,
-            r.backupRider || "",
-            r.drops,
-            r.approver,
-            r.status,
-            r.createdAt
-          ].map((val) => `"${String(val).replace(/"/g, '""')}"`).join(","))
-        ];
-
-        const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        const stamp = new Date().toISOString().slice(0, 10);
-        link.href = url;
-        link.download = `job-order-hub-${stamp}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        showToast(`Exported ${rows.length} job orders to CSV`, "cyan");
-      }
-
-      // Switch view emphasis cleanly without hiding core dispatch tools
-      function setActiveView(viewName) {
-        state.activeView = viewName;
-
-        document.querySelectorAll(".view-mode-btn").forEach((btn) => {
-          const isCurrent = btn.dataset.viewMode === viewName;
-          btn.className = "view-mode-btn px-3 py-1.5 rounded-lg transition cursor-pointer " + (
-            isCurrent
-              ? "bg-amber-500/15 text-amber-300 border border-amber-500/40"
-              : "text-slate-400 hover:text-slate-200 border border-transparent"
-          );
-        });
-
-        document.querySelectorAll(".drawer-nav-btn").forEach((btn) => {
-          const isCurrent = btn.dataset.drawerView === viewName;
-          btn.className = "drawer-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold transition cursor-pointer " + (
-            isCurrent
-              ? "bg-amber-500/15 text-amber-300 border border-amber-500/35"
-              : "text-slate-300 hover:bg-panel border border-transparent"
-          );
-        });
-
-        if (viewName === "approvers") {
-          document.getElementById("approverSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else if (viewName === "audit") {
-          document.getElementById("auditSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      }
-
-      // Mobile drawer controls
-      function openNavDrawer() {
-        document.getElementById("mobileNavOverlay")?.classList.remove("hidden");
-      }
-
-      function closeNavDrawer() {
-        document.getElementById("mobileNavOverlay")?.classList.add("hidden");
-      }
-
-      // Bind all UI event listeners
-      function bindEvents() {
-        document.getElementById("openNewJoBtn")?.addEventListener("click", () => openJoModal(null));
-        document.getElementById("drawerNewJoBtn")?.addEventListener("click", () => {
-          closeNavDrawer();
-          openJoModal(null);
-        });
-        document.getElementById("closeJoModalBtn")?.addEventListener("click", closeJoModal);
-        document.getElementById("cancelJoModalBtn")?.addEventListener("click", closeJoModal);
-
-        document.getElementById("joModalOverlay")?.addEventListener("click", (e) => {
-          if (e.target.id === "joModalOverlay") closeJoModal();
-        });
-
-        document.getElementById("joForm")?.addEventListener("submit", handleJoFormSubmit);
-        document.getElementById("exportCsvBtn")?.addEventListener("click", exportFilteredCsv);
-
-        // Mobile drawer events
-        document.getElementById("openNavDrawerBtn")?.addEventListener("click", openNavDrawer);
-        document.getElementById("closeNavDrawerBtn")?.addEventListener("click", closeNavDrawer);
-        document.getElementById("mobileNavOverlay")?.addEventListener("click", (e) => {
-          if (e.target.id === "mobileNavOverlay") closeNavDrawer();
-        });
-
-        document.getElementById("drawerResetSeedBtn")?.addEventListener("click", () => {
-          state.jobOrders = [...SEED_JOB_ORDERS];
-          state.auditLogs = [...SEED_AUDIT_LOGS];
-          persistState();
-          closeNavDrawer();
-          renderAll();
-          showToast("Sample dispatch data restored", "cyan");
-        });
-
-        // View mode switchers
-        document.querySelectorAll(".view-mode-btn").forEach((btn) => {
-          btn.addEventListener("click", () => setActiveView(btn.dataset.viewMode));
-        });
-        document.querySelectorAll(".drawer-nav-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            closeNavDrawer();
-            setActiveView(btn.dataset.drawerView);
-          });
-        });
-
-        // Search & filter inputs
-        document.getElementById("searchJoInput")?.addEventListener("input", (e) => {
-          state.filters.search = e.target.value;
-          renderDispatchQueue();
-        });
-
-        document.getElementById("statusFilterSelect")?.addEventListener("change", (e) => {
-          state.filters.status = e.target.value;
-          renderDispatchQueue();
-        });
-
-        document.getElementById("groceryFilterSelect")?.addEventListener("change", (e) => {
-          state.filters.grocery = e.target.value;
-          renderGroceryWatchlistAndDropdown();
-          renderDispatchQueue();
-        });
-
-        document.getElementById("clearGroceryFilterBtn")?.addEventListener("click", () => {
-          state.filters.grocery = "ALL";
-          renderGroceryWatchlistAndDropdown();
-          renderDispatchQueue();
-        });
-
-        document.getElementById("clearApproverFilterBtn")?.addEventListener("click", () => {
-          state.filters.approver = "ALL";
-          renderApproverWorkload();
-          renderDispatchQueue();
-        });
-
-        document.getElementById("resetFiltersBtn")?.addEventListener("click", () => {
-          state.filters = { search: "", status: "ALL", grocery: "ALL", approver: "ALL" };
-          const searchEl = document.getElementById("searchJoInput");
-          const statusEl = document.getElementById("statusFilterSelect");
-          if (searchEl) searchEl.value = "";
-          if (statusEl) statusEl.value = "ALL";
-          renderGroceryWatchlistAndDropdown();
-          renderApproverWorkload();
-          renderDispatchQueue();
-          showToast("Filters reset", "cyan");
-        });
-
-        // Event delegation for dynamic buttons (Watchlist, Approvers, Edit, Quick Status)
-        document.addEventListener("click", (e) => {
-          const storeBtn = e.target.closest(".watchlist-store-btn");
-          if (storeBtn) {
-            const storeName = storeBtn.dataset.watchlistGrocery;
-            state.filters.grocery = state.filters.grocery === storeName ? "ALL" : storeName;
-            renderGroceryWatchlistAndDropdown();
-            renderDispatchQueue();
-            return;
-          }
-
-          const approverBtn = e.target.closest(".approver-filter-btn");
-          if (approverBtn) {
-            const appName = approverBtn.dataset.approverName;
-            state.filters.approver = state.filters.approver === appName ? "ALL" : appName;
-            renderApproverWorkload();
-            renderDispatchQueue();
-            return;
-          }
-
-          const editBtn = e.target.closest(".edit-jo-btn");
-          if (editBtn) {
-            openJoModal(editBtn.dataset.editJo);
-            return;
-          }
-
-          const quickBtn = e.target.closest(".quick-status-btn");
-          if (quickBtn) {
-            const [joId, newStatus] = quickBtn.dataset.quickStatus.split("|");
-            handleQuickStatus(joId, newStatus);
-          }
-        });
-
-        // Escape key closes modal or drawer
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") {
-            closeJoModal();
-            closeNavDrawer();
-          }
-        });
-      }
-
-      // Initialize app on load
-      window.addEventListener("DOMContentLoaded", () => {
-        loadState();
-        bindEvents();
-        updateShiftClock();
-        setInterval(updateShiftClock, 1000);
-        renderAll();
+    function toggleOrderStatus(id, nextStatus) {
+      orders = orders.map((o) => {
+        if (o.id !== id) return o;
+        return {
+          ...o,
+          status: nextStatus,
+          updatedAt: new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })
+        };
       });
-    })();
+      saveOrders();
+      renderAll();
+      showToast(`Marked ${nextStatus}`);
+    }
+
+    function deleteOrder(id) {
+      orders = orders.filter((o) => o.id !== id);
+      saveOrders();
+      renderAll();
+      showToast('Job order removed');
+    }
+
+    function resetFilters() {
+      activeStatusFilter = 'ALL';
+      document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+        const isAll = btn.dataset.status === 'ALL';
+        btn.className = isAll
+          ? 'status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-ink text-white cursor-pointer'
+          : 'status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-subtle text-inkMuted hover:text-ink border border-hairline cursor-pointer';
+      });
+      document.getElementById('approverFilter').value = 'ALL';
+      document.getElementById('groceryFilter').value = 'ALL';
+      document.getElementById('searchInput').value = '';
+      renderOrdersQueue();
+    }
+
+    function copyShiftSummary() {
+      const total = orders.length;
+      const approved = orders.filter((o) => o.status === 'Approved').length;
+      const pending = orders.filter((o) => o.status === 'Pending').length;
+      const rejected = orders.filter((o) => o.status === 'Rejected').length;
+      const drops = orders.reduce((acc, o) => acc + (Number(o.drops) || 0), 0);
+      const summary = [
+        `JOB ORDER HUB — SHIFT SNAPSHOT`,
+        `Total JOs: ${total} | Drops: ${drops}`,
+        `Approved: ${approved} | Pending: ${pending} | Rejected: ${rejected}`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(() => showToast('Shift snapshot copied'));
+      } else {
+        showToast('Snapshot ready');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      syncGroceryFilterOptions();
+      renderChart();
+      renderApproverQueue();
+      renderGroceryWatchlist();
+      renderOrdersQueue();
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editOrderId').value;
+      const payload = {
+        joNumber: document.getElementById('joNumber').value.trim(),
+        grocery: document.getElementById('groceryName').value.trim(),
+        mainRider: document.getElementById('mainRider').value.trim(),
+        backupRider: document.getElementById('backupRider').value.trim(),
+        drops: Math.max(1, Number(document.getElementById('dropsCount').value) || 1),
+        approver: document.getElementById('approverName').value,
+        status: document.getElementById('orderStatus').value,
+        note: document.getElementById('dispatchNote').value.trim(),
+        updatedAt: new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      if (editId) {
+        orders = orders.map((o) => (o.id === editId ? { ...o, ...payload } : o));
+        showToast(`Updated ${payload.joNumber}`);
+      } else {
+        orders.unshift({
+          id: `jo-${Date.now()}`,
+          ...payload
+        });
+        showToast(`Added ${payload.joNumber}`);
+      }
+
+      saveOrders();
+      closeOrderModal();
+      renderAll();
+    });
+
+    document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStatusFilter = btn.dataset.status;
+        document.querySelectorAll('.status-filter-btn').forEach((b) => {
+          const active = b.dataset.status === activeStatusFilter;
+          b.className = active
+            ? 'status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-ink text-white cursor-pointer'
+            : 'status-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-subtle text-inkMuted hover:text-ink border border-hairline cursor-pointer';
+        });
+        renderOrdersQueue();
+      });
+    });
+
+    document.getElementById('approverFilter').addEventListener('change', renderOrdersQueue);
+    document.getElementById('groceryFilter').addEventListener('change', renderOrdersQueue);
+    document.getElementById('searchInput').addEventListener('input', renderOrdersQueue);
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      renderOrdersQueue();
+    });
+
+    document.getElementById('orderModal').addEventListener('click', (e) => {
+      if (e.target.id === 'orderModal') closeOrderModal();
+    });
+
+    updateManilaClock();
+    setInterval(updateManilaClock, 1000);
+    renderAll();
   </script>
 </body>
 </html>
